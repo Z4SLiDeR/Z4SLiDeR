@@ -6,10 +6,21 @@ const LOGIN = process.env.PROFILE_LOGIN ?? 'Z4SLiDeR';
 const ROOT = new URL('../', import.meta.url);
 
 const BRAND = {
-  jggl: { name: 'JGGL-OBS', color: '#C9452F', link: '#F0A488', url: 'jggl-obs.com', line: 'Our two-person studio: sites, apps and tools for local businesses.' },
-  wezbook: { name: 'WezBook', color: '#E6B544', link: '#F3D58E', url: 'wezbook.com', line: 'Online booking for salons and local businesses.', tower: ['#FFE3A0', '#E6B544', '#A8801F'] },
-  unipadel: { name: 'UniPadel', color: '#D8E23C', link: '#E4EC7A', url: 'unipadel.fr', line: 'Find players and a padel match near you. iOS & Android.', tower: ['#F4F8A8', '#D8E23C', '#9AA11C'] },
+  jggl: { name: 'JGGL-OBS', color: '#CD4939', link: '#F0A488', url: 'jggl-obs.com', line: 'Our two-person studio: sites, apps and tools for local businesses.',
+    logo: { file: 'jggl-icon.svg', ratio: 1 } },
+  wezbook: { name: 'WezBook', color: '#EC8169', link: '#F4A594', url: 'wezbook.com', line: 'Online booking for salons and local businesses.',
+    logo: { file: 'wezbook-wordmark.svg', ratio: 850.39 / 170.08 }, tower: ['#F8B9AA', '#EC8169', '#B65B47'] },
+  unipadel: { name: 'UniPadel', color: '#FAC122', link: '#FBD46A', url: 'unipadel.fr', line: 'Find players and a padel match near you. iOS & Android.',
+    // the official wordmark is near-black: lighten it for the dark background
+    logo: { file: 'unipadel-wordmark.svg', ratio: 664 / 184, recolor: ['#121315', '#F5F3EE'] }, tower: ['#FDDB7A', '#FAC122', '#B58A12'] },
 };
+
+async function logoUri({ file, recolor }) {
+  let svg = await readFile(new URL(`logos/${file}`, ROOT), 'utf8');
+  // unclassed paths inherit the root fill, which defaults to black
+  if (recolor) svg = svg.replaceAll(recolor[0], recolor[1]).replace('<svg ', `<svg fill="${recolor[1]}" `);
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+}
 
 // top / left / right faces, one row per GitHub contribution level
 const RAMP = {
@@ -60,7 +71,7 @@ function wrap(text, maxChars) {
   return [...lines, line];
 }
 
-function skyline(calendar, faces) {
+function skyline(calendar, faces, logos) {
   const W = 880, H = 740, s = 13, a = s * 0.866, b = s * 0.5, x0 = 190, y0 = 260;
   const days = calendar.weeks.flatMap((week, w) => week.contributionDays.map((d) => ({ ...d, w, d: d.weekday })));
   const max = Math.max(1, ...days.map((d) => d.contributionCount));
@@ -69,8 +80,8 @@ function skyline(calendar, faces) {
   const half = Math.floor(calendar.weeks.length / 2);
   const busiest = (list) => list.reduce((best, d) => (d.contributionCount > best.contributionCount ? d : best), list[0]);
   const towers = new Map([
-    [busiest(days.filter((d) => d.w < half)), { ...BRAND.wezbook, h: 230 }],
-    [busiest(days.filter((d) => d.w >= half)), { ...BRAND.unipadel, h: 180 }],
+    [busiest(days.filter((d) => d.w < half)), { ...BRAND.wezbook, key: 'wezbook', h: 205 }],
+    [busiest(days.filter((d) => d.w >= half)), { ...BRAND.unipadel, key: 'unipadel', h: 180 }],
   ]);
 
   days.sort((p, q) => p.w + p.d - (q.w + q.d) || p.d - q.d);
@@ -87,11 +98,10 @@ function skyline(calendar, faces) {
       + `<polygon fill="${right}" points="${pts([[sx, g + b], [sx + a, g], [sx + a, sy], [sx, sy + b]])}"/>`
       + `<polygon fill="${top}" points="${pts([[sx, g - b], [sx + a, g], [sx, g + b], [sx - a, g]])}"/></g>`);
     if (tower) {
-      const label = tower.name.toUpperCase();
-      const pw = label.length * 14 + 36, ty = Math.max(68, g - b - 80);
-      tags.push(`<g class="tag"><rect x="${n1(sx - pw / 2)}" y="${n1(ty)}" width="${n1(pw)}" height="30" rx="15" fill="${tower.color}"/>`
-        + `<text x="${n1(sx)}" y="${n1(ty + 20)}" text-anchor="middle" class="tagt">${label}</text>`
-        + `<rect class="beacon" x="${n1(sx - 1)}" y="${n1(ty + 36)}" width="2" height="${n1(g - b - ty - 44)}" fill="${tower.color}"/></g>`);
+      const lh = 20, lw = lh * tower.logo.ratio, pw = lw + 36, ph = 40, ty = Math.max(64, g - b - 90);
+      tags.push(`<g class="tag"><rect x="${n1(sx - pw / 2)}" y="${n1(ty)}" width="${n1(pw)}" height="${ph}" rx="${ph / 2}" fill="#0B0D14" stroke="${tower.color}" stroke-width="1.5"/>`
+        + `<image href="${logos[tower.key]}" x="${n1(sx - lw / 2)}" y="${n1(ty + (ph - lh) / 2)}" width="${n1(lw)}" height="${lh}"/>`
+        + `<rect class="beacon" x="${n1(sx - 1)}" y="${n1(ty + ph + 6)}" width="2" height="${n1(g - b - ty - ph - 14)}" fill="${tower.color}"/></g>`);
     }
   }
 
@@ -110,7 +120,6 @@ function skyline(calendar, faces) {
 @keyframes tag{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .beacon{animation:beacon 2.4s ease-in-out infinite}
 @keyframes beacon{50%{opacity:.3}}
-.tagt{font:800 13px Syne,sans-serif;letter-spacing:.04em;fill:#0B0D14}
 .meta{font:400 13px 'Instrument Sans',sans-serif;fill:#9AA0B4}
 .name{font:800 72px Syne,sans-serif;letter-spacing:-.04em;fill:#ECEEF4}
 .para{font:400 17px 'Instrument Sans',sans-serif;fill:#C9CDDA}
@@ -134,7 +143,7 @@ ${tags.join('\n')}
 `;
 }
 
-function card(brand, faces) {
+function card(brand, faces, logo) {
   const W = 280, H = 184;
   const lines = wrap(brand.line, 32).map((l, i) => `<tspan x="24" dy="${i ? 21 : 0}">${esc(l)}</tspan>`).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(brand.name)} — ${esc(brand.line)}">
@@ -145,7 +154,9 @@ function card(brand, faces) {
 </style>
 <rect width="${W}" height="${H}" rx="16" fill="#0B0D14"/>
 <rect x="24" y="24" width="32" height="3" fill="${brand.color}"/>
-<text x="24" y="62" class="n">${esc(brand.name)}</text>
+${brand.logo.ratio === 1
+    ? `<image href="${logo}" x="24" y="38" width="32" height="32"/><text x="66" y="62" class="n" style="font-size:22px">${esc(brand.name)}</text>`
+    : `<image href="${logo}" x="24" y="40" width="${n1(28 * brand.logo.ratio)}" height="28"/>`}
 <text x="24" y="92" class="l">${lines}</text>
 <text x="24" y="${H - 20}" class="u">${brand.url} ↗</text>
 </svg>
@@ -156,6 +167,8 @@ const calendar = await loadCalendar();
 const faces = await fontFaces();
 const out = new URL('assets/', ROOT);
 await mkdir(out, { recursive: true });
-await writeFile(new URL('skyline.svg', out), skyline(calendar, faces));
-for (const [key, brand] of Object.entries(BRAND)) await writeFile(new URL(`card-${key}.svg`, out), card(brand, faces));
+const keys = Object.keys(BRAND);
+const logos = Object.fromEntries(await Promise.all(keys.map(async (k) => [k, await logoUri(BRAND[k].logo)])));
+await writeFile(new URL('skyline.svg', out), skyline(calendar, faces, logos));
+for (const key of keys) await writeFile(new URL(`card-${key}.svg`, out), card(BRAND[key], faces, logos[key]));
 console.log(`skyline: ${calendar.totalContributions} contributions, ${calendar.weeks.length} weeks`);

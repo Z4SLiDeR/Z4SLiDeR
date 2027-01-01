@@ -6,8 +6,8 @@
 .u{font:500 13px 'Instrument Sans',sans-serif;fill:#F0A488}
 </style>
 <rect width="280" height="184" rx="16" fill="#0B0D14"/>
-<rect x="24" y="24" width="32" height="3" fill="#C9452F"/>
-<text x="24" y="62" class="n">JGGL-OBS</text>
+<rect x="24" y="24" width="32" height="3" fill="#CD4939"/>
+<image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkpHR0wtT0JTIj4NCjxyZWN0IHdpZHRoPSIyNTYiIGhlaWdodD0iMjU2IiByeD0iNDgiIGZpbGw9IiMxNzE0MEYiLz4NCjxnPg0KPHBhdGggZmlsbD0iI0ZCRjlGNyIgZD0iTTg2IDU2aDI0djg4YzAgMjktMTcgNDQtNDIgNDQtMTcgMC0zMS01LTQxLTE2bDE2LTE4YzcgNyAxNSAxMCAyNCAxMCAxMiAwIDE5LTcgMTktMjBWNTZaIi8+DQo8cGF0aCBmaWxsPSIjRkJGOUY3IiBkPSJNMTQ4IDc4Yy0zMiAwLTU4IDI2LTU4IDU4czI2IDU4IDU4IDU4YzIzIDAgNDItMTIgNTItMzF2LTM5aC00N3YyMmgyMnYxMGMtNyAxMC0xNiAxNi0yOCAxNi0yMCAwLTM2LTE2LTM2LTM2czE2LTM2IDM2LTM2YzEwIDAgMTggMyAyNSAxMGwxNy0xN2MtMTEtMTAtMjUtMTUtNDEtMTVaIi8+DQo8Y2lyY2xlIGN4PSIyMDYiIGN5PSIxMTAiIHI9IjEyIiBmaWxsPSIjQ0Q0OTM5Ii8+DQo8L2c+DQo8L3N2Zz4NCg==" x="24" y="38" width="32" height="32"/><text x="66" y="62" class="n" style="font-size:22px">JGGL-OBS</text>
 <text x="24" y="92" class="l"><tspan x="24" dy="0">Our two-person studio: sites,</tspan><tspan x="24" dy="21">apps and tools for local</tspan><tspan x="24" dy="21">businesses.</tspan></text>
 <text x="24" y="164" class="u">jggl-obs.com ↗</text>
 </svg>
